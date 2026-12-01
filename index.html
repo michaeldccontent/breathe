@@ -478,7 +478,7 @@ var PH={batt:null,chg:false};try{if(navigator.getBattery)navigator.getBattery().
 function phDraw(){T('PHONE',C,104,26,'rgba(255,255,255,.75)');T('THIS PHONE',C,132,16,ACC);
 x.lineCap='round';x.strokeStyle='rgba(255,255,255,.2)';x.lineWidth=6;circ(C,206,40);x.stroke();if(PH.batt!=null){x.strokeStyle=ACC;x.beginPath();x.arc(C,206,40,-Math.PI/2,-Math.PI/2+PH.batt/100*TAU);x.stroke();}
 T(PH.batt!=null?PH.batt+'%':'--',C,208,24);T(PH.chg?'CHARGING':'BATTERY',C,268,14,'rgba(255,255,255,.55)');
-[['INTERNET',wifi?'ONLINE':'OFFLINE'],['SPOTIFY',SPF.tok?'CONNECTED':'NOT CONNECTED'],['WEATHER',WX.temp!=null?(WX.city||'ON').toUpperCase():'OFF'],['COMPASS',GPS.fix?'GPS + COMPASS':hasCompass?'COMPASS':'IDLE']].forEach(function(r,i){var y=318+i*38;TL(r[0],175,y,19,'rgba(255,255,255,.6)');TL(r[1],425,y,19,'#fff','right');});
+[['INTERNET',wifi?'ONLINE':'OFFLINE'],['WEATHER',WX.temp!=null?(WX.city||'ON').toUpperCase():'OFF'],['COMPASS',GPS.fix?'GPS + COMPASS':hasCompass?'COMPASS':'IDLE']].forEach(function(r,i){var y=318+i*38;TL(r[0],175,y,19,'rgba(255,255,255,.6)');TL(r[1],425,y,19,'#fff','right');});
 T('NO NOTIFICATIONS · BY DESIGN',C,480,13,'rgba(255,255,255,.4)');}
 function phUp(p,d){}
 
@@ -547,7 +547,7 @@ var AB={pulse:-9},T0=Date.now();
 function abDraw(){var k=Math.exp(-(now-AB.pulse)*5);x.save();x.translate(C,172);x.scale(1+.08*k,1+.08*k);x.font=FS(120);x.textAlign='center';x.textBaseline='middle';x.strokeStyle='#fff';x.lineWidth=2;x.strokeText('S3',0,0);x.restore();
 if(k>.05){x.strokeStyle=ACC;x.globalAlpha=k;x.lineWidth=2;circ(C,172,70+(1-k)*60);x.stroke();x.globalAlpha=1;}
 T('NEURO-BOX',C,250,32);var up=Math.floor((Date.now()-T0)/1000);
-[['APP','NEURO-BOX FOR PHONE'],['VERSION','NEURO-BOX 1.0'],['INTERNET',wifi?'ONLINE':'OFFLINE'],['SPOTIFY',SPF.tok?'CONNECTED':'NOT CONNECTED'],['UPTIME',Math.floor(up/3600)+':'+pad(Math.floor(up/60)%60)+':'+pad(up%60)],['UPDATES','AUTOMATIC']].forEach(function(r,i){var y=292+i*34;TL(r[0],165,y,18,'rgba(255,255,255,.55)');TL(r[1],435,y,18,'#fff','right');});}
+[['APP','NEURO-BOX FOR PHONE'],['VERSION','NEURO-BOX 1.0'],['INTERNET',wifi?'ONLINE':'OFFLINE'],['UPTIME',Math.floor(up/3600)+':'+pad(Math.floor(up/60)%60)+':'+pad(up%60)],['UPDATES','AUTOMATIC']].forEach(function(r,i){var y=292+i*34;TL(r[0],165,y,18,'rgba(255,255,255,.55)');TL(r[1],435,y,18,'#fff','right');});}
 function abUp(p,d){if(!d.moved&&hit(p,C,172,70)){AB.pulse=now;heart(true);setTimeout(function(){heart(false);},320);}}
 
 var CF={sy:0},CFR=[['SENSORY LEVEL','lvl'],['SOUND','SND'],['VIBRATION','VIB'],['MOTION','MOT'],['NO-SURPRISE MODE','NS'],['BIGGER TARGETS','BT'],['READABLE FONT','RF'],['CALM SPACE','ov']],CFH={SND:'',VIB:'',MOT:'STILL SCREEN',NS:'SOFT STARTS',BT:'EASIER TAPS',RF:'CLEARER LETTERS'};
@@ -1153,7 +1153,7 @@ if(Math.abs(p[1]-HY.wx)<24&&Math.abs(p[0]-C)<250){if(WX.temp==null&&wifi)wxFetch
 var SPX={t:-9};
 function spSub(){if(!SPF.tok)return 'TAP TO CONNECT · ONE TIME';if(now-SPX.t<3)return 'TAP AGAIN TO DISCONNECT';return SPF.track?(SPF.playing?'CONNECTED · PLAYING':'CONNECTED · PAUSED'):'CONNECTED · SHOWS WHEN SPOTIFY IS OPEN';}
 function spTap(){if(!SPF.tok){spConnect();return;}if(now-SPX.t<3){spOff();SPX.t=-9;say('SPOTIFY DISCONNECTED');tone(500,.08,.1);}else{SPX.t=now;tone(700,.05,.08);}}
-ST.rows.splice(7,0,['SPOTIFY','sp']);
+
 // ---- boot: on its own when sound is allowed, otherwise one tap so the heartbeat plays
 mode='off';(function(){var a=A();setTimeout(function(){if(mode!='off')return;if(a&&a.state=='running'){mode='boot';bootT=performance.now()/1000+.1;played=0;}},150);})();
 // ---- Hop speeds up every 10 points
@@ -1608,6 +1608,14 @@ if(el>6.4&&NBX.hum)nbHumStop();
 if(el>6.6){x.fillStyle='#000';x.globalAlpha=cl((el-6.6)/.8,0,1);x.fillRect(0,0,W,H);x.globalAlpha=1;}
 x.restore();if(el>7.4){mode='home';lastIn=now;nbHumStop();}};
 fit();
+// ================= v15: no music; Pip starts at home and can be called back
+try{spOff();}catch(e){}SPF.tok='';spOn=function(){return false;};spPoll=function(){};spConnect=function(){};
+HOMEO=HOMEO.filter(function(n){return n!='Music';});delete HOMEI.Music;delete APP.Music;
+CMP.pg='apps0';CMP.inHouse=false;CMP.follow=null;CMP.st='idle';CMP.visit=now+60;layoutHome();(function(){var s=cmpPickSpot();CMP.x=s[0];CMP.y=s[1];})();cmpSave();
+function cmpCallHome(){if(!CMP.on)return;if(CMP.pg=='apps0'){if(CMP.inHouse)return;CMP.st='idle';cmpMood('happy',1.5);cmpWob(2);return;}
+CMP.follow=null;CMP.inHouse=false;CMP.grab=null;CMP.vx=CMP.vy=0;CMP.pg='apps0';var s=cmpPickSpot();if(PG=='apps0'){CMP.x=660;CMP.y=s[1];CMP.st='move';CMP.tx=s[0];CMP.ty=s[1];}else{CMP.x=s[0];CMP.y=s[1];CMP.st='idle';}
+CMP.next=now+3;CMP.visit=now+120;cmpMood('happy',3);cmpSave();[988,1319,1568].forEach(function(f,i){setTimeout(function(){tone(f,.12,.08,'sine',f*1.05);},i*120);});say(CNAME+' IS COMING HOME');}
+var _yt=yardTap;yardTap=function(p){var hg=gndY(HOUSE.x);if(Math.abs(p[0]-HOUSE.x)<46&&p[1]<hg+4&&p[1]>hg-90&&CMP.on&&CMP.pg!='apps0'){cmpCallHome();return true;}return _yt(p);};
 // hook for the area around the circle (index.html)
 window.BR={acc:function(){return ACC;},breath:breath,mode:function(){return mode;},ov:function(){return !!OV;},still:function(){return !MOT;},sk:sk,
 wx:WX,sp:SPF,spPos:spPos,spCtl:spCtl,spConnect:spConnect,online:function(){return wifi;},unitF:function(){return WE.f;},wxType:wxType,wxDesc:wxDesc,
