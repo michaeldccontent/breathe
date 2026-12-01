@@ -16,3 +16,9 @@ The free, permanent way (and it's where the project is going anyway) is GitHub P
    (or *Add to Home screen*). Breathe appears on your home screen with its own icon and opens full screen.
 
 Updating later: upload the new index.html over the old one; the app picks it up the next time it opens online.
+
+
+## Versions
+- `index.html` — the current, simpler phone version (backgrounds, settings hub, quiet home icons).
+- `classic.html` — the previous full-screen design, kept for the Waveshare.
+- `circle.html` — the original round design.
