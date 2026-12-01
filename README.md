@@ -22,3 +22,10 @@ Updating later: upload the new index.html over the old one; the app picks it up 
 - `index.html` — the current, simpler phone version (backgrounds, settings hub, quiet home icons).
 - `classic.html` — the previous full-screen design, kept for the Waveshare.
 - `circle.html` — the original round design.
+
+
+## Install
+- **Android (Chrome):** open the link, tap the menu (three dots), then **Install app**.
+- **iPhone (Safari):** open the link, tap **Share**, then **Add to Home Screen**.
+
+The layout adapts to any phone: notches, Dynamic Island, punch-hole cameras and the iPhone home bar are kept clear, and on tablets or unfolded foldables it shows as a centered phone-shaped column.

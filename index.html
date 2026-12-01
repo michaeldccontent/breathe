@@ -4,11 +4,13 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Neuro-Box">
+<meta name="application-name" content="Neuro-Box">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Neuro-Box</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@700&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:"Bebas Neue";src:url("BebasNeue-Regular.ttf") format("truetype");font-display:block}
@@ -817,8 +819,10 @@ APPS[0]=[['Settings','gear'],['Music','note'],['Weather','sun'],['Timer','timer'
 function layoutHome(){var top=Math.max(170,H*.15),g0=Math.max(top+215,H*.37),gs=Math.min(165,H*.12);HY={clock:top,status:top+68,wx:top+118,now:g0+gs*2+135,mus:Math.max(g0+gs*2+265,H-215)};
 IPS[0]=[];for(var r=0;r<3;r++)for(var c=0;c<4;c++)IPS[0].push([105+c*130,g0+r*gs]);
 PKY=Math.max(212,H*.27);PKH=Math.min(H*.42,560);PKBH=PKH*.62;PNO.x0=41;PNO.w=37;PNK=pkKeys();}
-function fit(){var dpr=Math.min(3,window.devicePixelRatio||1),w=window.innerWidth,h=window.innerHeight;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px';
-K=cv.width/W;H=Math.max(600,W*cv.height/cv.width);OY=(H-W)/2;PCACHE={};layoutHome();BWC[1]=H/2+30;bwInit();if(typeof rack=='function'&&balls)rack();}
+function safeIns(){var d=document.getElementById('sa');if(!d){d=document.createElement('div');d.id='sa';d.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.appendChild(d);}var cs=getComputedStyle(d);return{t:parseFloat(cs.paddingTop)||0,r:parseFloat(cs.paddingRight)||0,b:parseFloat(cs.paddingBottom)||0,l:parseFloat(cs.paddingLeft)||0};}
+function fit(){var dpr=Math.min(3,window.devicePixelRatio||1),si=safeIns(),vw=window.visualViewport?Math.min(window.innerWidth,window.visualViewport.width):window.innerWidth,vh=window.visualViewport?Math.min(window.innerHeight,window.visualViewport.height):window.innerHeight,aw=Math.max(200,vw-si.l-si.r),ah=Math.max(300,vh-si.t-si.b),w=aw,h=ah;if(w/h>.6)w=Math.round(h*.6);
+cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px';cv.style.left=Math.round(si.l+(aw-w)/2)+'px';cv.style.top=Math.round(si.t)+'px';
+K=cv.width/W;H=Math.max(1000,W*cv.height/cv.width);OY=(H-W)/2;PCACHE={};layoutHome();BWC[1]=H/2+30;bwInit();if(typeof rack=='function'&&balls)rack();}
 function isSQ(){return mode!='home'||!!openA||!!OV||!!PR||AL.ring||TM.st=='done'||!FULL[PG];}
 function AYP(){return H-70-SQO;}
 function APPOY(){return openA&&APPTOP[openA.n]&&mode=='home'&&!OV&&!PR&&!AL.ring&&TM.st!='done'?60:OY;}
@@ -895,7 +899,7 @@ requestAnimationFrame(frame);
 window.addEventListener('deviceorientationabsolute',function(e){if(e.alpha!=null){hasCompass=true;MAGH=(360-e.alpha)%360;}});
 function gpsStart(){if(WX.temp==null||Date.now()-WX.t>900000)wxFetch();if(GPS.on||!navigator.geolocation)return;GPS.on=1;try{navigator.geolocation.watchPosition(function(pos){var c=pos.coords;GPS.fix=1;GPS.lat=c.latitude;GPS.lon=c.longitude;if(c.heading!=null&&!isNaN(c.heading)&&(c.speed||0)>.7){GPS.h=c.heading;GPS.t=tnow();}},function(){GPS.fix=0;},{enableHighAccuracy:true,maximumAge:2000});}catch(e){}}
 window.addEventListener('deviceorientation',function(e){if(e.webkitCompassHeading!=null){hasCompass=true;MAGH=e.webkitCompassHeading;}if(e.gamma==null)return;gyro=true;RAWG=e.gamma;RAWB=e.beta;if(LVL==null)LVL=[RAWG,RAWB];ttx=cl(e.gamma/30,-1,1);tty=cl((e.beta-40)/30,-1,1);});
-function askTilt(){if(askT)return;askT=1;try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(function(){});}catch(e){}}
+function askTilt(){if(askT)return;askT=1;try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(function(){});if(typeof DeviceMotionEvent!=='undefined'&&DeviceMotionEvent.requestPermission)DeviceMotionEvent.requestPermission().catch(function(){});}catch(e){}}
 function pos(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*W/r.width];}
 function tnow(){return performance.now()/1000;}
 cv.addEventListener('pointerdown',function(e){e.preventDefault();A();askTilt();try{cv.setPointerCapture(e.pointerId);}catch(er){}var p=pos(e),t=tnow();SQ=isSQ();SQO=SQ?APPOY():0;p[1]-=SQO;hx=p[0];hy=p[1];now=t;
@@ -969,7 +973,7 @@ if(!d.moved)tap(p,d);});
 cv.addEventListener('pointercancel',function(e){drag=null;delete PTRS[e.pointerId];OVH=null;});
 cv.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});
 cv.addEventListener('contextmenu',function(e){e.preventDefault();});
-rack();resetPong();fit();window.addEventListener('resize',fit);
+rack();resetPong();fit();window.addEventListener('resize',fit);window.addEventListener('orientationchange',function(){setTimeout(fit,250);});if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
 // ================= saved state (stays on this phone)
 function saveState(){try{localStorage.setItem('breathe_state',JSON.stringify({ai:ai,SL:SL,SND:SND,VIB:VIB,MOT:MOT,NS:NS,BT:BT,RF:RF,hbOn:hbOn,tiltOn:tiltOn,sleepIdx:sleepIdx,VOL:VOL,BRI:BRI,ringStyle:ringStyle,EN:EN,
 STK:STK,NOWQ:NOWQ.slice(NW.i),GH:GH,WEf:WE.f,AL:{h:AL.h,m:AL.m,on:AL.on,days:AL.days},INI:INI,oct:PNO.oct,BD:{on:BD.on,snd:BD.snd},FOlen:FO.len,stats:stats,best:dn.best}));}catch(e){}}
@@ -1603,6 +1607,7 @@ var tg=cl((el-4.4)/.8,0,1);if(tg>0){x.globalAlpha=tg*.6;x.font=FS(24);x.fillStyl
 if(el>6.4&&NBX.hum)nbHumStop();
 if(el>6.6){x.fillStyle='#000';x.globalAlpha=cl((el-6.6)/.8,0,1);x.fillRect(0,0,W,H);x.globalAlpha=1;}
 x.restore();if(el>7.4){mode='home';lastIn=now;nbHumStop();}};
+fit();
 // hook for the area around the circle (index.html)
 window.BR={acc:function(){return ACC;},breath:breath,mode:function(){return mode;},ov:function(){return !!OV;},still:function(){return !MOT;},sk:sk,
 wx:WX,sp:SPF,spPos:spPos,spCtl:spCtl,spConnect:spConnect,online:function(){return wifi;},unitF:function(){return WE.f;},wxType:wxType,wxDesc:wxDesc,
