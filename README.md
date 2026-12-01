@@ -1,8 +1,8 @@
-# Breathe - phone app
+# Neuro-Box - phone app
 
 Full-screen layout made for tall phones (Pixel 9 Pro). The original round version is still here as `circle.html`.
 
-The Breathe design as an app for your phone: full screen, works offline after the first open, sound and tilt included.
+The Neuro-Box design as an app for your phone: full screen, works offline after the first open, sound and tilt included.
 
 A phone only offers "Install app" for a page served over https, so these files need a home on the web once.
 The free, permanent way (and it's where the project is going anyway) is GitHub Pages:
@@ -13,7 +13,7 @@ The free, permanent way (and it's where the project is going anyway) is GitHub P
 3. **Settings -> Pages**: under *Branch* choose `main` and `/ (root)`, press **Save**.
    After a minute the page shows your link, like `https://YOURNAME.github.io/breathe/`.
 4. On your Android phone, open that link in **Chrome**, tap the **three dots -> Install app**
-   (or *Add to Home screen*). Breathe appears on your home screen with its own icon and opens full screen.
+   (or *Add to Home screen*). Neuro-Box appears on your home screen with its own icon and opens full screen.
 
 Updating later: upload the new index.html over the old one; the app picks it up the next time it opens online.
 
