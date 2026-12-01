@@ -1,5 +1,7 @@
 # Breathe - phone app
 
+Full-screen layout made for tall phones (Pixel 9 Pro). The original round version is still here as `circle.html`.
+
 The Breathe design as an app for your phone: full screen, works offline after the first open, sound and tilt included.
 
 A phone only offers "Install app" for a page served over https, so these files need a home on the web once.
