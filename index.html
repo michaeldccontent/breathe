@@ -724,16 +724,16 @@ function cueB(){return balls[0];}
 function shade(X,Y,r,c0,c1,c2){var g=x.createRadialGradient(X-r*.35,Y-r*.45,r*.08,X,Y,r*1.15);g.addColorStop(0,c0);g.addColorStop(.55,c1);g.addColorStop(1,c2);return g;}
 function capsule(x1,y1,x2,y2,w,col){x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();}
 var dn={y:H/2,vy:0,st:'ready',obs:[],sp:170,sc:0,spawn:0,best:0,t0:0,ot:0,tr:[],fl:-9,bx:0},HX=210,HR=16,gx=0;
-function resetDino(){dn.y=H/2;dn.vy=0;dn.st='ready';dn.obs=[];dn.sp=170;dn.sc=0;dn.spawn=0;dn.tr=[];dn.bx=0;}
+function resetDino(){dn.y=H/2;dn.vy=0;dn.st='ready';dn.obs=[];dn.sp=170;dn.sc=0;dn.spawn=0;dn.tr=[];dn.bx=0;dn.lvT=-9;}
 function jump(){if(dn.st=='over'){if(now-dn.ot>.6)resetDino();return;}if(dn.st=='ready'){dn.st='run';dn.spawn=.9;}dn.vy=-470;dn.fl=now;tone(520,.09,.09,'sine',820);}
 function hopCrash(){dn.st='over';dn.ot=now;dn.best=Math.max(dn.best,dn.sc);tone(160,.25,.25,'sine',60);buzz(1);}
 function updDino(dt){gx=(gx+(dn.st=='run'?dn.sp:40)*dt)%600;
 if(dn.st=='ready'){dn.y=H/2+Math.sin(now*3)*10;return;}
 if(dn.st=='over'){if(dn.y<H+40){dn.vy+=1500*dt;dn.y+=dn.vy*dt;}return;}
-dn.vy=Math.min(dn.vy+1500*dt,700);dn.y+=dn.vy*dt;dn.sp=Math.min(260,dn.sp+3*dt);dn.tr.push([HX,dn.y]);if(dn.tr.length>10)dn.tr.shift();
-dn.spawn-=dt;if(dn.spawn<=0){var gap=Math.max(125,165-dn.sc*2),gy=H*.28+Math.random()*H*.44;dn.obs.push({x:640,w:54,gy:gy,gap:gap,ok:0});dn.spawn=Math.max(1.15,1.6-dn.sc*.02);}
+dn.vy=Math.min(dn.vy+1500*dt,700);dn.y+=dn.vy*dt;dn.sp+=(hopTarget()-dn.sp)*Math.min(1,dt*1.2);dn.tr.push([HX,dn.y]);if(dn.tr.length>10)dn.tr.shift();
+dn.spawn-=dt;if(dn.spawn<=0){var gap=Math.max(116,166-(hopLv()-1)*7),gy=H*.28+Math.random()*H*.44;dn.obs.push({x:640,w:54,gy:gy,gap:gap,ok:0});dn.spawn=Math.max(.7,290/dn.sp);}
 for(var i=dn.obs.length-1;i>=0;i--){var o=dn.obs[i];o.x-=dn.sp*dt;if(o.x<-80){dn.obs.splice(i,1);continue;}
-if(!o.ok&&o.x+o.w<HX-HR){o.ok=1;dn.sc++;tone(880,.07,.1);setTimeout(function(){tone(1320,.1,.08);},70);}
+if(!o.ok&&o.x+o.w<HX-HR){o.ok=1;dn.sc++;if(dn.sc%10==0)hopLevelUp();tone(880,.07,.1);setTimeout(function(){tone(1320,.1,.08);},70);}
 var top=o.gy-o.gap/2,bot=o.gy+o.gap/2,nx=cl(HX,o.x,o.x+o.w);if(Math.abs(HX-nx)<HR*.9&&(dn.y-HR*.85<top||dn.y+HR*.85>bot))hopCrash();}
 if(dn.y<24||dn.y>H-24)hopCrash();}
 function pipe(X,y0,y1,w,cap){var g=x.createLinearGradient(X,0,X+w,0);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(.3,'rgba(255,255,255,.28)');g.addColorStop(.55,'rgba(255,255,255,.05)');g.addColorStop(1,'rgba(0,0,0,.6)');
@@ -747,7 +747,7 @@ var fk=cl(1-(now-dn.fl)/.18,0,1),st=1+cl(dn.vy/1400,-.12,.12),sq=fk*.18,y=dn.y,r
 x.save();x.translate(HX,y);x.rotate(rot);x.scale((1+sq)/st,(1-sq)*st);var g=x.createRadialGradient(-HR*.4,-HR*.45,HR*.1,0,0,HR*1.1);g.addColorStop(0,'#fff');g.addColorStop(.55,'#c9c9c9');g.addColorStop(1,'#444');x.fillStyle=g;circ(0,0,HR);x.fill();
 x.strokeStyle=ACC;x.lineWidth=3;x.beginPath();x.arc(0,0,HR*.62,-.9,.9);x.stroke();if(dn.st=='over'){x.strokeStyle='#000';x.lineWidth=2;x.beginPath();x.moveTo(2,-7);x.lineTo(8,-1);x.moveTo(8,-7);x.lineTo(2,-1);x.stroke();}x.restore();
 x.restore();
-x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=10;T(String(dn.sc),C,108,52);if(dn.best)T('BEST '+dn.best,C,146,18,'rgba(255,255,255,.6)');
+x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=10;T(String(dn.sc),C,108,52);if(dn.best)T('BEST '+dn.best,C,146,18,'rgba(255,255,255,.6)');if(dn.st!='ready')T('LEVEL '+hopLv(),C,dn.best?174:146,17,ACC);var lk=now-(dn.lvT||-9);if(lk<1.8){x.globalAlpha=cl(Math.min(lk*6,(1.8-lk)*2),0,1);var sc2=1+.25*Math.exp(-lk*6);x.save();x.translate(C,H*.38);x.scale(sc2,sc2);T('LEVEL '+hopLv(),0,0,64,'#fff');T('FASTER',0,46,22,ACC);x.restore();x.globalAlpha=1;}
 if(dn.st=='ready')T('TAP TO HOP',C,H*.72,28);if(dn.st=='over'&&now-dn.ot>.6)T('NICE RUN · TAP TO GO AGAIN',C,H*.72,26);x.shadowBlur=0;x.shadowColor='transparent';}
 
 
@@ -1153,6 +1153,11 @@ function spTap(){if(!SPF.tok){spConnect();return;}if(now-SPX.t<3){spOff();SPX.t=
 ST.rows.splice(7,0,['SPOTIFY','sp']);
 // ---- boot: on its own when sound is allowed, otherwise one tap so the heartbeat plays
 mode='off';(function(){var a=A();setTimeout(function(){if(mode!='off')return;if(a&&a.state=='running'){mode='boot';bootT=performance.now()/1000+.1;played=0;}},150);})();
+// ---- Hop speeds up every 10 points
+function hopLv(){return Math.floor(dn.sc/10)+1;}
+function hopTarget(){return Math.min(420,170+(hopLv()-1)*32);}
+function hopLevelUp(){dn.lvT=now;[880,1100,1320,1760].forEach(function(f,i){setTimeout(function(){tone(f,.12,.12,'triangle');},i*70);});try{if(VIB&&navigator.vibrate)navigator.vibrate([40,40,40]);}catch(e){}
+if(typeof frameTouch=='function')frameTouch(C,0);}
 // hook for the area around the circle (index.html)
 window.BR={acc:function(){return ACC;},breath:breath,mode:function(){return mode;},ov:function(){return !!OV;},still:function(){return !MOT;},sk:sk,
 wx:WX,sp:SPF,spPos:spPos,spCtl:spCtl,spConnect:spConnect,online:function(){return wifi;},unitF:function(){return WE.f;},wxType:wxType,wxDesc:wxDesc,
